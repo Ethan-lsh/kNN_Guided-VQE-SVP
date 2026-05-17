@@ -1,0 +1,47 @@
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_DIR / "data"
+BASIS_DIR = DATA_DIR / "basis"
+DATASET_DIR = DATA_DIR / "dataset"
+RESULTS_DIR = PROJECT_DIR / "results"
+FIGURES_DIR = RESULTS_DIR / "figures"
+
+for d in [BASIS_DIR, DATASET_DIR, RESULTS_DIR, FIGURES_DIR]:
+    d.mkdir(parents=True, exist_ok=True)
+
+RANK_LIST = [3, 4, 5, 6, 7]
+
+D_MARGIN = 2
+Q = 97
+K_QARY_MODE = "half"
+K_QARY_FIXED = None
+CENTERED_ATILDE = False
+
+COEFF_BOUND = 1
+
+DATASET_COEFF_MIN = -4
+DATASET_COEFF_MAX = 4
+N_KNN_DATASET = 4000
+SHORT_QUANTILE = 0.25
+TEST_SIZE = 0.25
+KNN_K = 5
+
+WARM_POOL_SIZE = 5000
+TOP_M = 5
+KNN_SCORE_LAMBDA = 0.3
+
+SEED_BASE = 42
+N_TRIALS = 1
+
+REPS = 2
+MAXITER = 150
+OPTIMIZER_METHOD = "COBYLA"
+
+USE_CVAR = True
+CVAR_ALPHA = 0.175
+
+ZERO_PENALTY = 1e6
+INVALID_PENALTY = 1e6
+ENERGY_RTOL = 1e-9
