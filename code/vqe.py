@@ -30,38 +30,53 @@ def bitstring_energy_full(bitstring, basis, bound=None):
 
     return e, x, v, True, False
 
-
+# 기존 List 타입에서 Numpy Array로 변경
+# 메모리 사용량 최적화 및 계산 속도 향상 기대
 def build_energy_table_full(basis, bound=None):
     if bound is None:
         bound = cfg.COEFF_BOUND
     rank = basis.shape[0]
+    ambient_dim = basis.shape[1]
     n_qubits = rank * bits_per_coefficient(bound)
+    n_states = 2 ** n_qubits
 
-    rows = []
+    bitstrings = [''] * n_states
+    energies = np.empty(n_states, dtype=np.float64)
+    valids = np.zeros(n_states, dtype=bool)
+    is_zeros = np.zeros(n_states, dtype=bool)
+    xs = np.zeros((n_states, rank), dtype=np.int64)
+    vs = np.zeros((n_states, ambient_dim), dtype=np.int64)
+    norms = np.full(n_states, np.nan, dtype=np.float64)
 
-    for z in range(2 ** n_qubits):
-        bs = format(z, f"0{n_qubits}b")
+    fmt = f'0{n_qubits}b'
+    for z in range(n_states):
+        bs = format(z, fmt)
         e, x, v, valid, is_zero = bitstring_energy_full(bs, basis, bound)
 
-        row = {
-            "bitstring": bs,
-            "energy": e,
-            "valid": valid,
-            "is_zero": is_zero,
-        }
-
-        for i, val in enumerate(x):
-            row[f"x{i}"] = int(val)
+        bitstrings[z] = bs
+        energies[z] = e
+        valids[z] = valid
+        is_zeros[z] = is_zero
+        xs[z] = x
 
         if v is not None:
-            for j, val in enumerate(v):
-                row[f"v{j}"] = int(val)
+            vs[z] = v
+            if e < cfg.ZERO_PENALTY:
+                norms[z] = math.sqrt(e)
 
-            row["norm"] = math.sqrt(e) if e < cfg.ZERO_PENALTY else np.nan
+    data = {
+        "bitstring": bitstrings,
+        "energy": energies,
+        "valid": valids,
+        "is_zero": is_zeros,
+    }
+    for i in range(rank):
+        data[f"x{i}"] = xs[:, i]
+    for j in range(ambient_dim):
+        data[f"v{j}"] = vs[:, j]
+    data["norm"] = norms
 
-        rows.append(row)
-
-    return pd.DataFrame(rows)
+    return pd.DataFrame(data)
 
 
 def exact_best_from_energy_df(energy_df):
